@@ -25,11 +25,11 @@
   button{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:5px 10px;cursor:pointer;white-space:nowrap}
   button:hover{border-color:#4a5160}
   button.primary{background:var(--accent);color:#06121c;border-color:var(--accent);font-weight:600}
-  button.primary:disabled{opacity:.45;cursor:not-allowed}
+  button:disabled{opacity:.45;cursor:not-allowed}
   button.icon{padding:2px 7px}
   button.mini{padding:1px 6px;font-size:11px}
-  input[type=number],input[type=text],textarea{background:#101215;border:1px solid var(--line);border-radius:4px;padding:3px 5px}
-  input:focus,textarea:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+  input[type=number],input[type=text],textarea,select{background:#101215;border:1px solid var(--line);border-radius:4px;padding:3px 5px}
+  input:focus,textarea:focus,select:focus{outline:1px solid var(--accent);border-color:var(--accent)}
   input[type=number]{width:62px;font-family:var(--mono)}
   input[type=checkbox]{accent-color:var(--accent)}
   .app{display:grid;grid-template-columns:minmax(0,1fr) 6px var(--side);grid-template-rows:auto minmax(0,1fr);height:100vh}
@@ -65,6 +65,30 @@
   details[open] summary{color:var(--text);margin-bottom:8px}
   .grid-form{display:grid;grid-template-columns:repeat(4,auto);gap:6px 10px;align-items:center;justify-content:start}
   .grid-form label{color:var(--dim);font-size:12px}
+  .opts{max-height:62vh;overflow:auto;flex-shrink:0}
+  /* C64 section */
+  .c64-form{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
+  .c64-form>label:first-child,.c64-form>.k{color:var(--dim);font-size:12px}
+  .c64-form input[type=color]{width:34px;height:24px;padding:1px;background:#101215;border:1px solid var(--line);border-radius:4px}
+  .chip{display:inline-block;width:12px;height:12px;border:1px solid #6a7280;border-radius:2px;vertical-align:-2px;margin-right:3px}
+  .c64-list{margin:8px 0;border-top:1px solid var(--line);color:var(--dim)}
+  .c64-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:2px 6px;align-items:center;padding:5px 0;border-bottom:1px solid #262a31}
+  .c64-row .nm{font-family:var(--mono);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .c64-row .res{grid-column:2/-1;font-size:12px;display:flex;flex-wrap:wrap;gap:0 5px;align-items:center}
+  .c64-row .res .chip{margin-right:0}
+  .c64-row .res.part{grid-column:2/3}
+  .c64-row .size{grid-column:3/-1;font-size:12px}
+  .chip.fixed{border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}
+  #c64ColDet{margin:0 0 8px}
+  .c64-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 14px}
+  .c64-cells .cell{display:flex;gap:6px;align-items:center;min-width:0;font-size:12px}
+  .c64-cells .cell select{flex:1;min-width:0}
+  .c64-cells.rules{grid-template-columns:repeat(auto-fill,minmax(275px,1fr))}
+  .c64-cells .cell .tol{width:46px;padding:3px 2px;font-size:12px}
+  .c64-cells .chip{flex:none;margin:0}
+  .sub-h{color:var(--dim);font-size:12px;margin:10px 0 4px}
+  select.set{border-color:var(--accent)}
+  .res.bad{color:var(--bad)} .res .warn{color:var(--warn)} .res .ok{color:var(--ok)}
   .tablewrap{flex:1;overflow:auto;min-height:0}
   table{border-collapse:collapse;width:100%}
   th{position:sticky;top:0;background:var(--panel2);text-align:left;font-weight:500;color:var(--dim);font-size:12px;padding:5px 4px;border-bottom:1px solid var(--line);z-index:1;white-space:nowrap}
@@ -139,7 +163,7 @@
   <div class="splitter" id="splitter" title="Drag to resize · double-click to reset"></div>
 
   <aside>
-    <div class="sect">
+    <div class="sect opts">
       <details id="gridDet">
         <summary>Add a grid of frames (animation strip / regular sheet)</summary>
         <div class="grid-form">
@@ -170,6 +194,29 @@
           <button id="allOut" title="Toggle full-frame export for all frames">Toggle all “out”</button>
         </div>
       </details>
+      <details id="c64Det" style="margin-top:6px">
+        <summary>C64 hardware sprites (cc65 .h file)</summary>
+        <div class="c64-form">
+          <span class="k">layers</span>
+          <span class="row"><label title="Each hires layer adds one colour at full resolution. Hires layers are in front."><select id="c64H"></select> hires</label> <label title="Each multicolor layer adds one own colour; the two shared colours come with the first. Pixels are double-wide."><select id="c64M"></select> multicolor</label> <span id="c64Cap" class="muted"></span></span>
+          <span class="k">shared colours</span>
+          <span class="row"><select id="c64C0" title="$D025: multicolor bit pair 01"></select><select id="c64C1" title="$D026: multicolor bit pair 11"></select><span id="c64McInfo" class="muted"></span></span>
+          <span class="k">transparent</span>
+          <span class="row"><select id="c64Key"><option value="auto">auto</option><option value="alpha">alpha only</option><option value="color">alpha + colour</option></select><input type="color" id="c64KeyCol" title="This colour is transparent"><span id="c64KeyInfo" class="muted mono"></span></span>
+          <span class="k">sheet palette</span>
+          <span class="row"><select id="c64Pal" title="Which RGB version of the C64 colours the sheet is closest to"></select><span id="c64PalInfo" class="muted"></span></span>
+          <span class="k">scaling</span>
+          <span class="row"><label title="Frames that need more than one 24×21 sprite. Split: use several sprites side by side. (scalingOversize in the JSON)">larger than a sprite <select id="c64Over"></select></label><label title="Frames smaller than 24×21. Whole steps suit pixel art best. (scalingUndersize in the JSON)">smaller <select id="c64Under"></select></label></span>
+          <span></span>
+          <label><input type="checkbox" id="c64Crop"> Crop empty borders when that saves sprites</label>
+        </div>
+        <div class="c64-list" id="c64List"></div>
+        <details id="c64ColDet">
+          <summary>Colour rules (which C64 colours are used)</summary>
+          <div id="c64Colors"></div>
+        </details>
+        <div class="help">Frames whose paths differ only by the number at the end (<span class="mono">walk_00</span>, <span class="mono">walk_01</span>) form one animation with the same layers and colours. <b>H</b> and <b>M</b> set its maximum number of hires and multicolor layers; layers that do not help are left out. Click a thumbnail to compare the result with the original.</div>
+      </details>
     </div>
     <div class="sect row">
       <button id="addRow">+ Add frame</button>
@@ -189,6 +236,7 @@
     <div class="foot">
       <div class="row">
         <input type="text" id="zipName" class="mono" style="flex:1" value="sprites.zip" title="Zip file name">
+        <button id="c64Save" title="Save C64 hardware sprites as a C header for cc65">C64 → .h</button>
         <button class="primary" id="process">Process → ZIP</button>
       </div>
       <div id="msg"></div>
@@ -214,10 +262,12 @@
       <span class="muted">Scale</span>
       <button class="icon" id="pvZOut">−</button><span id="pvZ" class="mono" style="min-width:52px;text-align:center"></span><button class="icon" id="pvZIn">+</button>
       <button id="pvFit">Fit</button>
+      <span class="muted">View</span>
+      <span class="seg" id="pvView"></span>
       <span class="muted">Bg</span>
       <span class="seg" id="pvBg"><button data-bg="checker" class="on" title="Checkerboard">▦</button><button data-bg="black" title="Black">■</button><button data-bg="white" title="White">□</button><button data-bg="magenta" title="Magenta">◆</button></span>
     </div>
-    <div class="help">Frames step through all frames; a sub-picture steps through the same sub-picture number in every frame that has one, so you can watch the changing part animate. Keys: <kbd>←</kbd> <kbd>→</kbd> step, <kbd>Space</kbd> play, <kbd>+</kbd>/<kbd>−</kbd> scale, <kbd>Esc</kbd> close.</div>
+    <div class="help">Frames step through all frames; a sub-picture steps through the same sub-picture number in every frame that has one, so you can watch the changing part animate. Keys: <kbd>←</kbd> <kbd>→</kbd> step, <kbd>Space</kbd> play, <kbd>+</kbd>/<kbd>−</kbd> scale, <kbd>C</kbd> original / C64, <kbd>Esc</kbd> close.</div>
   </div>
 </div>
 
@@ -290,10 +340,12 @@ async function saveFile(filename, blob) {
 })();
 
 /* ---------- persistence of table (per browser) ---------- */
-function persist() { store.set("spritesplitter.clips", JSON.stringify(clips)); store.set("spritesplitter.zip", $("zipName").value); }
+function persist() { store.set("spritesplitter.clips", JSON.stringify(clips)); store.set("spritesplitter.zip", $("zipName").value); store.set("spritesplitter.c64", JSON.stringify(c64)); }
 function restore() {
   try { const c = JSON.parse(store.get("spritesplitter.clips") || "null"); if (Array.isArray(c)) clips = c.map(normClip); } catch (e) {}
   const z = store.get("spritesplitter.zip"); if (z) $("zipName").value = z;
+  try { c64 = normC64(JSON.parse(store.get("spritesplitter.c64") || "null")); } catch (e) {}
+  c64SyncUI();
 }
 function normRect(c) { return { x: Math.round(+c.x || 0), y: Math.round(+c.y || 0), w: Math.max(1, Math.round(+c.w || 1)), h: Math.max(1, Math.round(+c.h || 1)), path: String(c.path ?? "") }; }
 function normClip(c) { const r = normRect(c); r.out = c.out !== false; r.subs = Array.isArray(c.subs) ? c.subs.map(normRect) : []; return r; }
@@ -304,7 +356,7 @@ function loadBlob(file) {
   const url = URL.createObjectURL(file);
   const im = new Image();
   im.onload = () => {
-    img = im;
+    img = im; sheet = null;
     imgName = (file.name || "sprites").replace(/\.[^.]+$/, "") || "sprites";
     if (!$("zipName").dataset.touched) $("zipName").value = imgName + ".zip";
     $("imgInfo").textContent = `${file.name || "pasted image"} · ${im.naturalWidth}×${im.naturalHeight}`;
@@ -464,7 +516,7 @@ function focusPath(f, s) { const inp = rowOf(f, s)?.querySelector("input.path");
 
 /* keyboard nudge */
 document.addEventListener("keydown", e => {
-  if (e.target.matches("input,textarea") || $("ioModal").classList.contains("open") || $("pvModal").classList.contains("open")) return;
+  if (e.target.matches("input,textarea,select") || $("ioModal").classList.contains("open") || $("pvModal").classList.contains("open")) return;
   const it = selItem(); if (!it) return;
   const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (k) {
@@ -656,7 +708,8 @@ function validate() {
     if (oob && isOut) warns++;
   };
   clips.forEach((c, f) => { check(f, -1, cleanPath(c.path)); c.subs.forEach((_, s) => check(f, s, subPath(f, s))); });
-  $("process").disabled = !img || !outs.length || errors > 0;
+  $("process").disabled = $("c64Save").disabled = !img || !outs.length || errors > 0;
+  c64Dirty();
   return { errors, warns, outs };
 }
 
@@ -730,14 +783,730 @@ $("process").onclick = async () => {
 };
 function setMsg(t, cls) { const m = $("msg"); m.textContent = t; m.className = cls || ""; }
 
+/* ---------- C64 hardware sprites: conversion core (no DOM) ----------
+   Input:  animations [{name, h, m, frames:[{label, x, y, w, h, px:Int32Array}]}], px = 0xRRGGBB or -1 for transparent.
+   h / m = maximum number of hires / multicolor sprites stacked on each other. Optional: scalingOversize, scalingUndersize,
+   and for sub-pictures sub:true, frames[].parent = key of the frame's animation, follow = scale like that animation;
+   frames[].rules = [{from:[rgb], tol, to, level}], see c64FindRule, to = colour number, C64_T or -1 for the nearest colour;
+   pick = {hires:[], own:[], avoid:[], weight:{}}, colour numbers.
+   See C64SUPPORTPLAN.md. */
+const C64_NAMES = ["black","white","red","cyan","purple","green","blue","yellow","orange","brown","light red","dark grey","grey","light green","light blue","light grey"];
+const C64_PALS = Object.fromEntries(Object.entries({
+  pepto:    "000000 ffffff 68372b 70a4b2 6f3d86 588d43 352879 b8c76f 6f4f25 433900 9a6759 444444 6c6c6c 9ad284 6c5eb5 959595",
+  colodore: "000000 ffffff 813338 75cec8 8e3c97 56ac4d 2e2c9b edf171 8e5029 553800 c46c71 4a4a4a 7b7b7b a9ff9f 706deb b2b2b2",
+  vice:     "000000 fdfefc be1a24 30e6c6 b41ae2 1fd21e 211bae dff60a b84104 6a3304 fe4a57 424540 70746f 59fe59 5f53fe a4a7a2",
+  rgb:      "000000 ffffff ff0000 00ffff ff00ff 00ff00 0000ff ffff00 ff8000 804000 ff8080 404040 808080 80ff80 8080ff c0c0c0"
+}).map(([k, v]) => [k, v.split(" ").map(h => parseInt(h, 16))]));
+const C64_T = 16; // "colour" of a transparent pixel
+const C64_MAX_ROWS = 12; // sprite y offsets must fit in a byte
+const C64_SCALING = ["none", "fit", "integer"]; // values of scalingOversize and scalingUndersize
+
+function okLab(rgb) {
+  const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const r = lin(rgb >> 16 & 255), g = lin(rgb >> 8 & 255), b = lin(rgb & 255);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+}
+const labDist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+
+/* Map every source colour to a C64 colour number. palName "auto" = the palette version closest to the sheet. */
+function c64Match(count, palName) {
+  const src = [...count].map(([rgb, n]) => ({ rgb, n, lab: okLab(rgb) }));
+  let best = null;
+  for (const name of palName in C64_PALS ? [palName] : Object.keys(C64_PALS)) {
+    const labs = C64_PALS[name].map(okLab), idx = new Map();
+    let err = 0;
+    for (const s of src) {
+      let bi = 0, bd = Infinity;
+      labs.forEach((q, i) => { const e = labDist(s.lab, q); if (e < bd) { bd = e; bi = i; } });
+      idx.set(s.rgb, bi); err += bd * s.n;
+    }
+    if (!best || err < best.err - 1e-9) best = { name, idx, err };
+  }
+  return best;
+}
+/* The rule for a sheet colour: one that names it, otherwise the first whose tolerance covers it. Lower levels (rules of the animation) go first. */
+function c64FindRule(rules, rgb) {
+  const near = c => Math.max(Math.abs((c >> 16) - (rgb >> 16)), Math.abs((c >> 8 & 255) - (rgb >> 8 & 255)), Math.abs((c & 255) - (rgb & 255)));
+  let hit;
+  for (const r of rules) {
+    if (hit && hit.level !== r.level) break;
+    if (r.from.includes(rgb)) return r;
+    if (!hit && r.from.some(c => near(c) <= r.tol)) hit = r;
+  }
+  return hit;
+}
+/* dist[source][shown]. A hole in the sprite is worse than a pixel too much, and both are worse than most wrong colours. */
+function c64Dist(palName) {
+  const labs = C64_PALS[palName].map(okLab);
+  const d = labs.map(p => [...labs.map(q => labDist(p, q)), 1]);
+  d.push([...labs.map(() => 0.6), 0]);
+  return d;
+}
+
+/* The part of picture s = {w, h, c: colours} that starts at (x0, y0), k times larger, on W x H pixels.
+   A new pixel is transparent if less than half of it is covered, otherwise it takes the colour with the largest area. */
+function c64Resample(s, x0, y0, k, W, H) {
+  const out = new Uint8Array(W * H).fill(C64_T);
+  if (k === 1) {
+    for (let y = 0; y < H && y + y0 < s.h; y++) for (let x = 0; x < W && x + x0 < s.w; x++) out[y * W + x] = s.c[(y + y0) * s.w + x + x0];
+    return out;
+  }
+  const spans = (n, start, size) => Array.from({ length: n }, (_, i) => { // source pixels under new pixel i: [index, share]
+    const a = start + i / k, b = a + 1 / k, r = [];
+    for (let p = Math.max(0, Math.floor(a + 1e-6)); p < size && p < b - 1e-6; p++) r.push([p, (Math.min(b, p + 1) - Math.max(a, p)) * k]);
+    return r;
+  });
+  const X = spans(W, x0, s.w), Y = spans(H, y0, s.h), area = new Float64Array(17);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    area.fill(0); let solid = 0, best = 0;
+    for (const [q, n] of Y[y]) for (const [p, m] of X[x]) { const c = s.c[q * s.w + p]; area[c] += n * m; if (c !== C64_T) solid += n * m; }
+    if (solid < 0.5 - 1e-6) continue;
+    for (let c = 1; c < 16; c++) if (area[c] > area[best] + 1e-6) best = c;
+    out[y * W + x] = best;
+  }
+  return out;
+}
+
+/* Size of an animation: W x H, x0..x1 / y0..y1 = the part that is not transparent, and the sprites it takes: cols x rows from (ox, oy). */
+function c64Measure(pics, crop, multi) {
+  let W = 1, H = 1, x0 = Infinity, y0 = Infinity, x1 = 0, y1 = 0;
+  for (const p of pics) {
+    W = Math.max(W, p.w); H = Math.max(H, p.h);
+    for (let i = 0; i < p.c.length; i++) if (p.c[i] !== C64_T) {
+      const x = i % p.w, y = (i - x) / p.w;
+      if (x < x0) x0 = x; if (x >= x1) x1 = x + 1; if (y < y0) y0 = y; if (y >= y1) y1 = y + 1;
+    }
+  }
+  if (!x1) { x0 = y0 = 0; x1 = y1 = 1; } // all transparent
+  let cols = Math.ceil(W / 24), rows = Math.ceil(H / 21), ox = 0, oy = 0;
+  if (crop) {
+    const left = multi ? x0 & ~1 : x0; // keep double-wide pixels aligned
+    const c = Math.ceil((x1 - left) / 24), r = Math.ceil((y1 - y0) / 21);
+    if (c < cols) { cols = c; ox = left; }
+    if (r < rows) { rows = r; oy = y0; }
+  }
+  return { W, H, x0, y0, x1, y1, cols, rows, ox, oy };
+}
+/* The scaling setting that matters for this size, "" = it fills one sprite as it is. */
+const c64SizeKey = s => s.cols * s.rows > 1 ? "scalingOversize" : s.W <= 24 && s.H <= 21 && Math.min(24 / s.W, 21 / s.H) > 1 ? "scalingUndersize" : "";
+
+/* Scale, crop, split into 24x21 tiles, and count the 2-pixel cells that colour selection works on.
+   scales = scale of each frame animation; sub-pictures need it, see c64Plan. */
+function c64Tile(a, crop, scales, d) {
+  const full = []; // the pictures in their own size
+  const pics = a.frames.map(fr => {
+    const p = { w: fr.w, h: fr.h, c: Uint8Array.from(fr.px, c => c < 0 ? C64_T : fr.idx.get(c)) }, s = a.sub && scales.get(fr.parent) || 1;
+    full.push(p);
+    if (!a.follow || s === 1) return { ...p, k: 1, sx: 0, sy: 0, X: Math.round(fr.x * s), Y: Math.round(fr.y * s) };
+    // stay on the pixel grid of the scaled frame, so the sub-picture still fits on top of it
+    const X = Math.floor(fr.x * s + 1e-6), Y = Math.floor(fr.y * s + 1e-6), sx = X / s - fr.x, sy = Y / s - fr.y;
+    const w = Math.ceil((fr.x + fr.w) * s - 1e-6) - X, h = Math.ceil((fr.y + fr.h) * s - 1e-6) - Y;
+    return { w, h, c: c64Resample(p, sx, sy, s, w, h), k: s, sx, sy, X, Y };
+  });
+  const now = c64Measure(pics, crop, a.m), { W, H } = now;
+  // a sub-picture of a scaled frame always has a choice: follow the frame or not
+  const size = c64SizeKey(pics.some(p => p.k !== 1) ? c64Measure(full, crop, a.m) : now) || (a.sub && a.frames.some(fr => (scales.get(fr.parent) || 1) !== 1) ? "scalingUndersize" : "");
+  let { cols, rows, ox, oy } = now, k = 1;
+  const over = a.scalingOversize || "none", under = a.scalingUndersize || "none";
+  if (cols * rows > 1 && over !== "none") { // still too big for one sprite: shrink the picture, without its empty border
+    ox = crop ? now.x0 : 0; oy = crop ? now.y0 : 0;
+    const X1 = crop ? now.x1 : W, Y1 = crop ? now.y1 : H;
+    if (over === "fit") k = Math.min(24 / (X1 - ox), 21 / (Y1 - oy));
+    else for (let n = 2; k === 1; n++) { // start at a multiple of n, so that art drawn with n x n pixels comes out exact
+      const step = a.m ? 2 * n : n, x = ox - ox % step, y = oy - oy % n;
+      if (Math.ceil((X1 - x) / n) <= 24 && Math.ceil((Y1 - y) / n) <= 21) { k = 1 / n; ox = x; oy = y; }
+    }
+    cols = rows = 1;
+  } else if (W <= 24 && H <= 21 && under !== "none") {
+    k = Math.min(24 / W, 21 / H); if (under === "integer") k = Math.floor(k);
+    ox = oy = 0;
+  }
+  const pick = { hires: [], own: [], avoid: [], weight: {}, ...a.pick }, fixed = [...pick.hires, ...pick.own];
+  const an = { ...a, pick, size, hint: size === "scalingOversize" ? "Use fewer layers, shrink it" : "Use fewer layers", W: Math.max(...a.frames.map(fr => fr.w)), H: Math.max(...a.frames.map(fr => fr.h)), cols, rows, k, src: [], cells: [], used: [], memo: new Map(), error: "",
+    at: pics.map(p => ({ x: p.X + Math.round(ox * k), y: p.Y + Math.round(oy * k) })), // sprite block in the (scaled) frame
+    view: pics.map(p => ({ k: k * p.k, x: p.sx + ox / p.k, y: p.sy + oy / p.k })) }; // sprite block in source pixels, k = scale
+  if (cols > 8) { an.error = `${cols * 24} px wide needs ${cols} sprites on one line, the VIC-II has 8`; return an; }
+  if (rows > C64_MAX_ROWS) { an.error = `too tall: ${H} px, the limit is ${C64_MAX_ROWS * 21}`; return an; }
+  for (const [name, list, max] of [["hires", pick.hires, a.h], ["multicolor", pick.own, a.m]]) if (list.length > max) an.error = `${list.length} fixed ${name} colour(s), but the limit is ${max} ${name} layer(s)`;
+  const clash = fixed.find(c => pick.avoid.includes(c)); if (clash !== undefined) an.error = `${C64_NAMES[clash]} is both fixed and avoided`;
+  if (an.error) { an.hint = "Change its colour rules"; return an; }
+  const cells = new Map(), used = new Array(16).fill(0);
+  for (const p of pics) {
+    const s = c64Resample(p, ox, oy, k, cols * 24, rows * 21);
+    for (const c of s) if (c !== C64_T) used[c]++;
+    for (let i = 0; i < s.length; i += 2) { const q = Math.min(s[i], s[i + 1]) * 17 + Math.max(s[i], s[i + 1]); cells.set(q, (cells.get(q) || 0) + 1); }
+    an.src.push(s);
+  }
+  an.cells = [...cells].map(([k, n]) => [Math.floor(k / 17), k % 17, n]);
+  an.count = used;
+  an.used = c64ByCount(used);
+  // colour picking: errors in a colour with weight w count w times; an avoided colour is replaced by the nearest allowed one
+  const weight = c => pick.weight[c] ?? 1, ok = C64_NAMES.map((_, c) => c).filter(c => !pick.avoid.includes(c));
+  an.d = d.map((row, c) => row.map(e => e * weight(c)));
+  an.wish = new Array(16).fill(0);
+  used.forEach((n, c) => { if (n) an.wish[ok.includes(c) ? c : ok.reduce((b, q) => d[c][q] < d[c][b] ? q : b, ok[0] ?? c)] += n * weight(c); });
+  return an;
+}
+const c64ByCount = count => count.map((n, c) => c).filter(c => count[c]).sort((a, b) => count[b] - count[a] || a - b);
+
+/* Total error when each cell takes the best multicolor value (ms) and hires layers (hs) may cover either pixel. */
+function c64Cost(cells, hs, ms, d) {
+  let sum = 0;
+  for (const [a, b, n] of cells) {
+    const da = d[a], db = d[b]; let ha = Infinity, hb = Infinity, best = Infinity;
+    for (const h of hs) { if (da[h] < ha) ha = da[h]; if (db[h] < hb) hb = db[h]; }
+    for (const m of ms) { const e = Math.min(ha, da[m]) + Math.min(hb, db[m]); if (e < best) best = e; }
+    sum += best * n;
+  }
+  return sum;
+}
+/* Colours for H hires + M multicolor layers with the shared pair mc: start empty, take the best single change or swap
+   (also any change of two for small stacks) until nothing improves. Fixed colours come first and stay. -1 = slot not needed. */
+function c64Slots(an, H, M, mc) {
+  const key = H + "," + M + (M ? "," + mc : "");
+  if (an.memo.has(key)) return an.memo.get(key);
+  const n = H + M, v = new Array(n).fill(-1), base = M ? [C64_T, ...c64Usable(an, mc)] : [C64_T], cand = c64ByCount(an.wish).slice(0, 10);
+  an.pick.hires.forEach((c, i) => v[i] = c); an.pick.own.forEach((c, i) => v[H + i] = c);
+  const free = v.map((_, i) => i).filter(i => i < H ? i >= an.pick.hires.length : i - H >= an.pick.own.length);
+  const cost = () => c64Cost(an.cells, v.slice(0, H).filter(c => c >= 0), base.concat(v.slice(H).filter(c => c >= 0)), an.d);
+  let best = cost();
+  for (let found = true; found && best > 1e-9;) {
+    found = null; let top = best - 1e-9;
+    const probe = (i, a, j, b) => {
+      const vi = v[i], vj = v[j]; v[i] = a; v[j] = b;
+      const c = cost(); if (c < top) { top = c; found = [i, a, j, b]; }
+      v[i] = vi; v[j] = vj;
+    };
+    for (const i of free) {
+      for (const a of cand) probe(i, a, i, a);
+      for (const j of free) if (j > i) { probe(i, v[j], j, v[i]); if (free.length <= 3) for (const a of cand) for (const b of cand) probe(i, a, j, b); }
+    }
+    if (found) { v[found[0]] = found[1]; v[found[2]] = found[3]; best = top; }
+  }
+  const r = { hs: v.slice(0, H), os: v.slice(H), cost: best, layers: n };
+  an.memo.set(key, r);
+  return r;
+}
+const c64Usable = (an, mc) => mc.filter(c => !an.pick.avoid.includes(c)); // shared colours this animation may use
+/* The fewest layers that look as good as the full allowed stack. Layers with a fixed colour are always kept. */
+function c64Fit(an, mc) {
+  const full = c64Slots(an, an.h, an.m, mc);
+  for (let n = 1; n < an.h + an.m; n++) for (let m = 0; m <= Math.min(n, an.m); m++) {
+    if (n - m > an.h || n - m < an.pick.hires.length || m < an.pick.own.length) continue;
+    const r = c64Slots(an, n - m, m, mc);
+    if (r.cost <= full.cost + 1e-9) return r;
+  }
+  return full;
+}
+/* $D025/$D026 are the same for all sprites, so choose them over all animations. want = [-1|0..15, -1|0..15], -1 = auto. */
+function c64Shared(anims, want) {
+  const count = new Array(16).fill(0);
+  anims.forEach(a => { if (a.m) a.wish.forEach((n, c) => count[c] += n); });
+  const cand = c64ByCount(count).slice(0, 8); if (!cand.length) cand.push(0);
+  const A = want[0] >= 0 ? [want[0]] : cand, B = want[1] >= 0 ? [want[1]] : cand;
+  let best = null;
+  for (const a of A) for (const b of B) {
+    if (a === b && A.length + B.length > 2) continue;
+    if (a > b && want[0] < 0 && want[1] < 0) continue; // same pair the other way round
+    const mc = [a, b], cost = anims.reduce((s, an) => s + c64Slots(an, an.h, an.m, mc).cost, 0);
+    if (best && cost > best.cost + 1e-9) continue;
+    const fits = anims.map(an => c64Fit(an, mc)), layers = fits.reduce((s, f) => s + f.layers, 0);
+    if (!best || cost < best.cost - 1e-9 || layers < best.layers) best = { mc, cost, layers, fits };
+  }
+  return best;
+}
+
+/* Sprite order: tile row, layer (front first), column. Byte 63 = colour | 0x80 if multicolor. */
+function c64Encode(an, fit, mc) {
+  // fixed colours keep their order, the others follow by colour number
+  const order = (list, n) => [...list.slice(0, n), ...list.slice(n).sort((a, b) => a - b)], d = an.d;
+  const own = order(fit.os, an.pick.own.length);
+  an.layers = [...order(fit.hs, an.pick.hires.length).map((c, i) => ({ multi: false, color: Math.max(c, 0), fixed: i < an.pick.hires.length })), ...own.map((c, i) => ({ multi: true, color: c < 0 ? mc[0] : c, fixed: i < an.pick.own.length }))];
+  const nl = an.layers.length, H = fit.hs.length, bw = an.cols * 24;
+  an.perRow = nl * an.cols; an.sprites = an.perRow * an.rows;
+  if (an.perRow > 8) an.error = `${an.cols} column(s) × ${nl} layers = ${an.perRow} sprites on one line, the VIC-II has 8`;
+  // what a cell of the multicolor layers can show: [colour, layer, bit pair]
+  const vals = [[C64_T, -1, 0]];
+  if (own.length) mc.forEach((c, i) => { if (c64Usable(an, [c]).length) vals.push([c, H, i ? 3 : 1]); });
+  own.forEach((c, i) => { if (c >= 0) vals.push([c, H + i, 2]); });
+  an.data = an.src.map(src => {
+    const out = new Uint8Array(an.sprites * 64);
+    for (let s = 0; s < an.sprites; s++) { const l = an.layers[Math.floor(s / an.cols) % nl]; out[s * 64 + 63] = l.color | (l.multi ? 0x80 : 0); }
+    const put = (x, y, layer, bits) => { // bits is already in place inside its byte
+      const s = Math.floor(y / 21) * an.perRow + layer * an.cols + Math.floor(x / 24);
+      out[s * 64 + (y % 21) * 3 + (x % 24 >> 3)] |= bits;
+    };
+    for (let i = 0; i < src.length; i += 2) {
+      const x = i % bw, y = (i - x) / bw, px = [src[i], src[i + 1]];
+      const hi = px.map(c => { let l = -1, e = Infinity; for (let k = 0; k < H; k++) { const q = d[c][an.layers[k].color]; if (q < e) { e = q; l = k; } } return { l, e }; });
+      let best = vals[0], be = Infinity;
+      for (const v of vals) { const e = Math.min(hi[0].e, d[px[0]][v[0]]) + Math.min(hi[1].e, d[px[1]][v[0]]); if (e < be - 1e-9) { be = e; best = v; } }
+      if (best[1] >= 0) put(x, y, best[1], best[2] << (6 - x % 8));
+      px.forEach((c, k) => { if (hi[k].e < d[c][best[0]]) put(x + k, y, hi[k].l, 0x80 >> (x + k) % 8); });
+    }
+    return out;
+  });
+}
+/* What the VIC-II shows for one frame: colour numbers, C64_T = transparent. only = show just that layer. */
+function c64Decode(an, f, mc, only = -1) {
+  const bw = an.cols * 24, out = new Uint8Array(bw * an.rows * 21).fill(C64_T), data = an.data[f];
+  for (let s = an.sprites - 1; s >= 0; s--) {
+    const layer = Math.floor(s / an.cols) % an.layers.length; if (only >= 0 && layer !== only) continue;
+    const X = s % an.cols * 24, Y = Math.floor(s / an.perRow) * 21, own = data[s * 64 + 63] & 15, multi = data[s * 64 + 63] & 0x80;
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 24; x++) {
+      const byte = data[s * 64 + y * 3 + (x >> 3)];
+      const c = multi ? [C64_T, mc[0], own, mc[1]][byte >> (6 - (x & 6)) & 3] : byte >> (7 - (x & 7)) & 1 ? own : C64_T;
+      if (c !== C64_T) out[(Y + y) * bw + X + x] = c;
+    }
+  }
+  return out;
+}
+/* opt: {pal, mc:[a,b], crop}. Animations that cannot be shown come back with .error set (and .data only if they could be encoded). */
+function c64Plan(anims, opt) {
+  const count = new Map(), colors = anims.map(() => new Map()); // sheet colours: all, and of each animation
+  anims.forEach((a, i) => { for (const fr of a.frames) for (const c of fr.px) if (c >= 0) colors[i].set(c, (colors[i].get(c) || 0) + 1); });
+  for (const m of colors) for (const [c, n] of m) count.set(c, (count.get(c) || 0) + n);
+  // rules do not influence the palette choice, so adding one never changes the colours it does not mention
+  const pal = c64Match(count, opt.pal), d = c64Dist(pal.name), maps = new Map();
+  const mapFor = rules => {
+    if (!rules?.length) return pal.idx;
+    if (!maps.has(rules)) maps.set(rules, new Map([...pal.idx].map(([rgb, near]) => { const to = c64FindRule(rules, rgb)?.to ?? -1; return [rgb, to < 0 ? near : to]; })));
+    return maps.get(rules);
+  };
+  const out = [], scales = new Map();
+  for (const sub of [false, true]) anims.forEach((a, i) => { // frames first: sub-pictures follow their scale
+    if (!!a.sub !== sub) return;
+    out[i] = c64Tile({ ...a, colors: colors[i], frames: a.frames.map(fr => ({ ...fr, idx: mapFor(fr.rules) })) }, opt.crop, scales, d); if (!sub) scales.set(a.key, out[i].k);
+  });
+  const ok = out.filter(a => !a.error);
+  const sh = c64Shared(ok, opt.mc);
+  ok.forEach((an, i) => {
+    c64Encode(an, sh.fits[i], sh.mc);
+    an.pixels = an.count.reduce((s, n) => s + n, 0);
+    an.changed = an.src.reduce((s, src, f) => { const got = c64Decode(an, f, sh.mc); return s + src.reduce((k, c, i) => k + (c !== got[i]), 0); }, 0);
+  });
+  return { anims: out, colors: count, near: pal.idx, pal: pal.name, mc: ok.some(a => a.layers.some(l => l.multi)) ? sh.mc : null, want: opt.mc };
+}
+
+const c64ScaleText = (an, sign) => { // "" if nothing is scaled
+  const ks = an.view.map(v => v.k); if (ks.every(k => k === 1)) return "";
+  return ks.every(k => k === ks[0]) ? `scaled ${sign}${+ks[0].toFixed(3)}` : "scaled like its frames";
+};
+
+/* ---------- C64: cc65 header writer ---------- */
+const C_WORDS = /^(auto|break|case|char|const|continue|default|do|double|else|enum|extern|float|for|goto|if|inline|int|long|main|register|restrict|return|short|signed|sizeof|static|struct|switch|typedef|union|unsigned|void|volatile|while|asm|fastcall|cdecl|near|far)$/;
+function cIdent(s) {
+  s = s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9_]+/g, "_").replace(/^_+/, "").slice(0, 40).replace(/_+$/, "") || "sprite";
+  if (/^\d/.test(s)) s = "s" + s;
+  return C_WORDS.test(s) ? s + "_" : s;
+}
+function c64Header(plan, base) {
+  const P = cIdent(base).toUpperCase(), out = [], defs = [], decl = [];
+  const note = s => s.replace(/[^\x20-\x7e]|[*\\?]/g, "_"); // safe inside a C comment
+  const def = (list, name, val, txt) => list.push(`#define ${name.padEnd(28)} ${String(val).padEnd(5)}${txt ? ` /* ${txt} */` : ""}`.trimEnd());
+  const hex = v => "0x" + v.toString(16).toUpperCase().padStart(2, "0");
+  const taken = new Set(["_H", "_EXTERN", "_MCOLOR0", "_MCOLOR1"].map(e => (P + e).toLowerCase()));
+  const ends = ["", "_color", "_dx", "_dy", "_ofs_x", "_ofs_y", "_frames", "_cols", "_rows", "_layers", "_sprites", "_multi", "_row_sprites", "_row_multi"];
+  let bytes = 0;
+  for (const an of plan.anims) {
+    let id = cIdent(an.name);
+    for (let k = 2, b = id; ends.some(e => taken.has((id + e).toLowerCase())); k++) id = b + "_" + k;
+    ends.forEach(e => taken.add((id + e).toLowerCase()));
+    const U = id.toUpperCase(), nl = an.layers.length, S = an.sprites, multi = s => an.layers[Math.floor(s / an.cols) % nl].multi;
+    const mask = n => { let m = 0; for (let s = 0; s < n; s++) if (multi(s)) m |= 1 << s; return hex(m); };
+    const xs = an.at.map(p => p.x), ys = an.at.map(p => p.y), scaled = c64ScaleText(an, "x"), fixed = xs.every(x => x === xs[0]) && ys.every(y => y === ys[0]);
+    defs.push("", `/* ${note(an.name)}: ${an.frames.length} frame${an.frames.length > 1 ? "s" : ""}, source ${an.W}x${an.H}${scaled && ", " + scaled}`,
+      ...an.layers.map((l, i) => `   layer ${i}: ${l.multi ? "multicolor" : "hires"}, ${C64_NAMES[l.color]}`)); defs[defs.length - 1] += " */";
+    def(defs, U + "_FRAMES", an.frames.length); def(defs, U + "_COLS", an.cols); def(defs, U + "_ROWS", an.rows); def(defs, U + "_LAYERS", nl);
+    def(defs, U + "_SPRITES", S, "hardware sprites per frame = COLS * ROWS * LAYERS");
+    if (S <= 8) def(defs, U + "_MULTI", mask(S), "bits for VIC.spr_mcolor, bit n = sprite n");
+    else { def(defs, U + "_ROW_SPRITES", an.perRow, "more than 8 sprites: multiplex, this many per tile row"); def(defs, U + "_ROW_MULTI", mask(an.perRow), "bits for VIC.spr_mcolor, same for every tile row"); }
+    if (fixed) { def(defs, U + "_OFS_X", xs[0], "sprite block position from the frame's top-left corner"); def(defs, U + "_OFS_Y", ys[0]); }
+    const arr = (name, dim, vals, txt, type = "unsigned char") => { decl.push(`extern const ${type} ${name}${dim};`); out.push(`const ${type} ${name}${dim} = { ${vals.join(", ")} };${txt ? ` /* ${txt} */` : ""}`); };
+    const each = fn => Array.from({ length: S }, (_, s) => fn(s));
+    out.push("");
+    arr(id + "_color", `[${S}]`, each(s => an.data[0][s * 64 + 63] & 15), "VIC.spr_color[n]");
+    arr(id + "_dx", `[${S}]`, each(s => s % an.cols * 24), "position of each sprite in the block");
+    arr(id + "_dy", `[${S}]`, each(s => Math.floor(s / an.perRow) * 21));
+    if (!fixed) { arr(id + "_ofs_x", `[${xs.length}]`, xs, "block position in the frame, for each animation frame", "int"); arr(id + "_ofs_y", `[${ys.length}]`, ys, "", "int"); }
+    const dim = `[${an.frames.length}][${S}][64]`;
+    decl.push(`extern const unsigned char ${id}${dim};`);
+    out.push(`const unsigned char ${id}${dim} = {`);
+    an.data.forEach((data, f) => {
+      out.push(`  { /* ${f}: ${note(an.frames[f].label)} */`);
+      for (let s = 0; s < S; s++) {
+        const b = Array.from(data.subarray(s * 64, s * 64 + 64), hex);
+        out.push(`    { ${b.slice(0, 21).join(",")},`, `      ${b.slice(21, 42).join(",")},`, `      ${b.slice(42, 63).join(",")}, ${b[63]} }${s < S - 1 ? "," : ""}`);
+      }
+      out.push(`  }${f < an.data.length - 1 ? "," : ""}`);
+      bytes += data.length;
+    });
+    out.push("};");
+  }
+  // always defined, so code using them still compiles when the art changes to hires only
+  const shared = [""];
+  (plan.mc || plan.want.map(c => Math.max(c, 0))).forEach((c, i) => def(shared, `${P}_MCOLOR${i}`, c, `VIC.spr_mcolor${i}, ` + (plan.mc ? `shared by all multicolor sprites: ${C64_NAMES[c]}` : "not used: no multicolor sprites")));
+  const text = [
+    `/* ${note(base)}.h: C64 hardware sprites for cc65, made with Sprite Splitter.`,
+    " *",
+    " * name[frame][sprite] is one 64-byte block: 63 bytes of pixels and one byte that the",
+    " * VIC-II ignores (low nibble = colour, bit 7 = multicolor).",
+    " * Copy the blocks to a 64-byte aligned address in the VIC bank; pointer = address / 64.",
+    " * Give sprite 0 of a frame the lowest hardware sprite number: lower numbers are in front.",
+    " *",
+    " * This file defines the data, so include it like this in one .c file only. In other",
+    ` * .c files write \"#define ${P}_EXTERN\" before the #include to get just the declarations.`,
+    " */",
+    `#ifndef ${P}_H`, `#define ${P}_H`,
+    ...shared, ...defs, "",
+    `#ifdef ${P}_EXTERN`, "", ...decl, "", "#else", ...out, "", "#endif", "", "#endif", ""].join("\n");
+  return { text, bytes };
+}
+
+/* ---------- C64: settings, animation list, export ---------- */
+/* h/m: hires/multicolor layers, mc: shared colours (-1 = auto), key: "auto" | "alpha" | "#rrggbb",
+   pal: "auto" or a C64_PALS name, scalingOversize/scalingUndersize: C64_SCALING,
+   colorRules: [{from, to, tolerance}] sheet colour -> C64 colour, colorPick: {hires, own, avoid, weight} colours of the layers,
+   groups: {animation key: {h, m, off, scalingOversize, scalingUndersize, colorRules, colorPick}} overrides */
+const C64_SCALING_KEYS = ["scalingOversize", "scalingUndersize"];
+const C64_SCALING_TEXT = { // what the settings do, for the panel
+  scalingOversize: { none: "split", fit: "shrink to fit", integer: "shrink ½ ⅓ …" },
+  scalingUndersize: { none: "keep size", fit: "enlarge to fit", integer: "enlarge 2× 3× …" }
+};
+const C64_GROUP_KEYS = ["h", "m", "off", ...C64_SCALING_KEYS, "colorRules", "colorPick"];
+const isObj = v => !!v && typeof v === "object" && !Array.isArray(v), isHex = v => /^#[0-9a-f]{6}$/i.test(v);
+function c64ColorNo(v) { // colour number or name -> 0..15, C64_T = "transparent", -1 = "auto", null = not a colour
+  if (typeof v === "string" && /^\s*\d+\s*$/.test(v)) v = +v;
+  if (typeof v === "number") return Number.isInteger(v) && v >= -1 && v < 16 ? v : null;
+  const s = String(v).trim().toLowerCase().replace("gray", "grey");
+  if (s === "auto") return -1; if (s === "transparent") return C64_T;
+  const i = C64_NAMES.indexOf(s); return i < 0 ? null : i;
+}
+const c64ColorName = c => c === C64_T ? "transparent" : c < 0 ? "auto" : C64_NAMES[c];
+const c64IsColor = v => { const c = c64ColorNo(v); return c !== null && c >= 0 && c < 16; };
+/* Tells about mistakes in the JSON instead of ignoring them. */
+function c64Check(o) {
+  if (o === undefined) return;
+  const show = v => JSON.stringify(v), need = (ok, where, msg) => { if (!ok) throw new Error(`${where}: ${msg}`); };
+  const keys = (q, known, where) => { const k = Object.keys(q).find(k => !known.includes(k)); need(k === undefined, where, `unknown setting "${k}", expected ${known.join(", ")}`); };
+  need(isObj(o), "c64", "must be an object"); need(o.groups === undefined || isObj(o.groups), "c64", "groups must be an object");
+  keys(o, ["mc", "key", "pal", "crop", "groups", ...C64_GROUP_KEYS.filter(k => k !== "off")], "c64");
+  if (Array.isArray(o.mc)) o.mc.forEach(c => need(c64IsColor(c) || c64ColorNo(c) === -1, "c64", `mc: ${show(c)} is not a colour number, colour name or "auto"`));
+  for (const [where, q] of [["c64", o], ...Object.entries(o.groups || {}).map(([k, g]) => [`c64 group "${k}"`, g])]) {
+    need(isObj(q), where, "must be an object"); if (q !== o) keys(q, C64_GROUP_KEYS, where);
+    for (const k of C64_SCALING_KEYS) need(q[k] === undefined || C64_SCALING.includes(q[k]), where, `${k} must be ${C64_SCALING.map(show).join(" or ")}, not ${show(q[k])}`);
+    const { colorRules: R = [], colorPick: P = {} } = q;
+    need(Array.isArray(R), where, "colorRules must be a list"); need(isObj(P), where, "colorPick must be an object");
+    R.forEach((r, i) => {
+      const w = `${where}: colorRules, rule ${i + 1}`; need(isObj(r), w, "must be an object"); keys(r, ["from", "to", "tolerance"], w);
+      const from = [].concat(r.from ?? []); need(from.length, w, `"from" is missing`); from.forEach(c => need(isHex(c), w, `"from": ${show(c)} is not a colour like "#ff8000"`));
+      need(r.to !== undefined && c64ColorNo(r.to) !== null, w, `"to": ${show(r.to)} is not a number 0-15, a colour name, "transparent" or "auto"`);
+      need(r.tolerance === undefined || r.tolerance >= 0 && r.tolerance <= 255 && typeof r.tolerance === "number", w, `"tolerance" must be 0-255, not ${show(r.tolerance)}`);
+    });
+    keys(P, ["hires", "own", "avoid", "weight"], where + ": colorPick");
+    for (const k of ["hires", "own", "avoid"]) {
+      need(P[k] === undefined || Array.isArray(P[k]), where, `colorPick: ${k} must be a list of colours`);
+      (P[k] || []).forEach(c => need(c64IsColor(c), where, `colorPick: ${k}: ${show(c)} is not a colour number 0-15 or colour name`));
+    }
+    need(new Set((P.avoid || []).map(c64ColorNo)).size < 16, where, "colorPick: avoid leaves no colours");
+    need(P.weight === undefined || isObj(P.weight), where, `colorPick: weight must be an object like {"white": 4}`);
+    for (const [c, w] of Object.entries(P.weight || {})) { need(c64IsColor(c), where, `colorPick: weight: "${c}" is not a colour number 0-15 or colour name`); need(typeof w === "number" && w > 0 && w <= 1000, where, `colorPick: weight of ${c} must be a number above 0, at most 1000, not ${show(w)}`); }
+  }
+}
+function normRules(list) {
+  return (Array.isArray(list) ? list : []).map(r => {
+    const from = [].concat(r?.from ?? []).filter(isHex).map(c => c.toLowerCase()), to = c64ColorNo(r?.to); if (!from.length || to === null) return null;
+    return { from: from.length > 1 ? from : from[0], to: c64ColorName(to), ...(r.tolerance > 0 && r.tolerance <= 255 ? { tolerance: r.tolerance } : {}) };
+  }).filter(Boolean);
+}
+function normPick(o, group) { // colours as names; an empty list matters only in a group, where it replaces the common one
+  const r = {}, cols = v => [...new Set(v.filter(c64IsColor).map(c64ColorNo))], names = v => v.map(c64ColorName);
+  for (const k of ["hires", "own"]) if (Array.isArray(o?.[k])) r[k] = names(cols(o[k]));
+  if (Array.isArray(o?.avoid)) r.avoid = names(cols(o.avoid).sort((a, b) => a - b));
+  if (isObj(o?.weight)) r.weight = Object.fromEntries(Object.entries(o.weight).filter(([c, w]) => c64IsColor(c) && w > 0 && w <= 1000 && w !== 1).map(([c, w]) => [c64ColorNo(c), +w]).sort((a, b) => a[0] - b[0]).map(([c, w]) => [C64_NAMES[c], w]));
+  if (!group) for (const k in r) if (!Object.keys(r[k]).length) delete r[k];
+  return r;
+}
+function normC64(o) {
+  o = isObj(o) ? o : {};
+  const layer = v => Number.isInteger(v) && v >= 0 && v <= 8;
+  const r = { h: layer(o.h) ? o.h : 1, m: layer(o.m) ? o.m : 1, mc: [0, 1].map(i => Array.isArray(o.mc) && c64IsColor(o.mc[i]) ? c64ColorNo(o.mc[i]) : -1),
+    key: o.key === "alpha" || isHex(o.key) ? o.key : "auto", pal: Object.hasOwn(C64_PALS, o.pal) ? o.pal : "auto", crop: o.crop !== false };
+  for (const k of C64_SCALING_KEYS) r[k] = C64_SCALING.includes(o[k]) ? o[k] : "none";
+  r.colorPick = normPick(o.colorPick); r.colorRules = normRules(o.colorRules); r.groups = {};
+  for (const [k, g] of Object.entries(isObj(o.groups) ? o.groups : {})) {
+    const q = {}; if (layer(g?.h)) q.h = g.h; if (layer(g?.m)) q.m = g.m; if (g?.off) q.off = true;
+    for (const s of C64_SCALING_KEYS) if (C64_SCALING.includes(g?.[s])) q[s] = g[s];
+    const pick = normPick(g?.colorPick, true), rules = normRules(g?.colorRules);
+    if (Object.keys(pick).length) q.colorPick = pick; if (rules.length) q.colorRules = rules;
+    if (Object.keys(q).length) r.groups[k] = q;
+  }
+  return r;
+}
+/* Colour rules in the form c64Plan uses. A sub-picture also gets the rules of its frame, so both show the same colours. */
+const c64ParseRules = (list, level = 0) => (list || []).map(r => ({ level, from: [].concat(r.from).map(c => parseInt(c.slice(1), 16)), tol: r.tolerance || 0, to: c64ColorNo(r.to) }));
+const c64RulesAbove = (key, parent) => key ? [...c64ParseRules(parent && c64.groups[parent]?.colorRules, 1), ...c64ParseRules(c64.colorRules, 2)] : [];
+/* colorPick of an animation ("" = common): what it does not set itself comes from the common settings. */
+const c64Pick = key => ({ hires: [], own: [], avoid: [], weight: {}, ...c64.colorPick, ...(key ? c64.groups[key]?.colorPick : null) });
+let c64 = normC64(), c64Cache = null, c64Timer = 0, sheet = null;
+
+function sheetPixels() { // {W, H, d: RGBA bytes, alpha: has transparent pixels}
+  if (sheet) return sheet;
+  const t = document.createElement("canvas"), W = t.width = img.naturalWidth, H = t.height = img.naturalHeight, g = t.getContext("2d");
+  g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, W, H).data;
+  let alpha = false; for (let i = 3; i < d.length && !alpha; i += 4) alpha = d[i] < 128;
+  return sheet = { W, H, d, alpha };
+}
+function c64KeyColor() { // colour number that counts as transparent, -1 = alpha only
+  if (c64.key[0] === "#") return parseInt(c64.key.slice(1), 16);
+  const s = sheetPixels(); return c64.key === "alpha" || s.alpha ? -1 : s.d[0] << 16 | s.d[1] << 8 | s.d[2];
+}
+function c64Pixels(r, key) {
+  const { W, H, d } = sheetPixels(), px = new Int32Array(r.w * r.h).fill(-1);
+  for (let y = Math.max(0, -r.y); y < r.h && r.y + y < H; y++) for (let x = Math.max(0, -r.x); x < r.w && r.x + x < W; x++) {
+    const i = ((r.y + y) * W + r.x + x) * 4, c = d[i] << 16 | d[i + 1] << 8 | d[i + 2];
+    if (d[i + 3] >= 128 && c !== key) px[y * r.w + x] = c;
+  }
+  return px;
+}
+/* Animation a frame or sub-picture belongs to: its path without the trailing number. Sub-picture n of each frame is an animation of its own. */
+function c64Anim(f, s) {
+  const noExt = p => p.replace(/\.png$/i, ""), noNum = p => p.replace(/[\s_.\-]*\d+$/, "");
+  if (s < 0) { const name = noNum(noExt(cleanPath(clips[f].path))) || "sprite"; return { key: name, name }; }
+  const raw = clips[f].subs[s].path, fv = frameVars(f), v = { dir: fv.dir, name: noNum(fv.name), n: "", s: String(s + 1) };
+  const p = noExt(cleanPath(raw.replace(/\{(name|dir|n|s)(?::(\d+))?\}/g, (_, k, pad) => k === "s" && pad ? v.s.padStart(+pad, "0") : v[k])));
+  const name = (/\{s(:\d+)?\}(\.png)?\s*$/i.test(raw) ? p : noNum(p)).replace(/[\s_.\-]+$/, "") || "sprite";
+  return { key: `${name}#${s + 1}`, name };
+}
+function c64Groups() {
+  const map = new Map();
+  for (const o of outputs()) {
+    const a = c64Anim(o.f, o.s); if (!map.has(a.key)) map.set(a.key, { ...a, sub: o.s >= 0, items: [] });
+    map.get(a.key).items.push(o);
+  }
+  for (const g of map.values()) { const q = c64.groups[g.key] || {}; g.h = q.h ?? c64.h; g.m = q.m ?? c64.m; if (!g.h && !g.m) g.h = 1; g.off = !!q.off;
+    g.ownScaling = C64_SCALING_KEYS.some(k => q[k]); for (const k of C64_SCALING_KEYS) g[k] = q[k] ?? c64[k];
+    const pk = c64Pick(g.key), nos = v => v.map(c64ColorNo), fit = (k, n) => q.colorPick?.[k] ? pk[k] : pk[k].slice(0, n); // common fixed colours: as many as there are layers
+    g.pick = { hires: nos(fit("hires", g.h)), own: nos(fit("own", g.m)), avoid: nos(pk.avoid), weight: Object.fromEntries(Object.entries(pk.weight).map(([c, w]) => [c64ColorNo(c), w])) }; }
+  // a sub-picture is a part of its frame, so it follows the frame's scale unless it has its own setting or the frame is not exported
+  const frames = new Set([...map.values()].filter(g => !g.sub && !g.off).map(g => g.key));
+  for (const g of map.values()) {
+    if (g.sub) g.parents = g.items.map(o => c64Anim(o.f, -1).key);
+    g.onFrame = g.sub && g.parents.some(k => frames.has(k)); g.follow = g.onFrame && !g.ownScaling; if (g.follow) for (const k of C64_SCALING_KEYS) g[k] = "none";
+  }
+  return [...map.values()];
+}
+/* Conversion of all enabled animations, cached until something changes. where: "f:s" -> {an, i} */
+function c64Build() {
+  if (c64Cache) return c64Cache;
+  const groups = c64Groups(), key = c64KeyColor(), rules = new Map();
+  const rulesFor = (k, parent) => { const id = JSON.stringify([k, parent]); if (!rules.has(id)) rules.set(id, [...c64ParseRules(c64.groups[k]?.colorRules), ...c64RulesAbove(k, parent)]); return rules.get(id); };
+  const plan = c64Plan(groups.filter(g => !g.off).map(g => ({ ...g,
+    frames: g.items.map((o, i) => { const r = absRect(o.f, o.s), u = o.s < 0 ? { x: 0, y: 0 } : clips[o.f].subs[o.s]; return { label: o.path, parent: g.parents?.[i], rules: rulesFor(g.key, g.parents?.[i]), x: u.x, y: u.y, w: r.w, h: r.h, px: c64Pixels(r, key) }; }) })), c64);
+  const where = new Map(); plan.anims.forEach(an => an.items.forEach((o, i) => where.set(o.f + ":" + o.s, { an, i })));
+  return c64Cache = { ...plan, groups, where, key };
+}
+function c64Dirty() {
+  c64Cache = null; clearTimeout(c64Timer);
+  if ($("c64Det").open) c64Timer = setTimeout(c64Render, 200);
+}
+const cssRgb = v => "#" + v.toString(16).padStart(6, "0");
+const c64Css = (c, pal) => cssRgb(C64_PALS[pal][c]);
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+function c64Render() {
+  const list = $("c64List"), fk = $("c64Det").contains(document.activeElement) && document.activeElement.dataset.key !== undefined ? { ...document.activeElement.dataset } : null;
+  const top = c64.h + c64.m || 1, colors = c64.m ? c64.h + c64.m + 2 : c64.h || 1;
+  $("c64Cap").textContent = `up to ${plural(colors, "colour")}, ${plural(top, "sprite")} on top of each other`;
+  list.innerHTML = ""; $("c64McInfo").textContent = $("c64KeyInfo").textContent = $("c64PalInfo").textContent = "";
+  if (!img || !clips.length) { $("c64Colors").innerHTML = ""; list.textContent = !img ? "Open a sprite sheet to see the result." : "No frames yet."; return; }
+  const p = c64Build(), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const chip = (c, title, fixed) => { const e = el("span", fixed ? "chip fixed" : "chip"); if (c !== C64_T) e.style.background = c64Css(c, p.pal); e.title = title; return e; };
+  if (p.mc) $("c64McInfo").append(chip(p.mc[0], C64_NAMES[p.mc[0]]), chip(p.mc[1], C64_NAMES[p.mc[1]]), ` ${C64_NAMES[p.mc[0]]}, ${C64_NAMES[p.mc[1]]}`);
+  else $("c64McInfo").textContent = "not needed";
+  $("c64KeyInfo").textContent = p.key < 0 ? "alpha" : cssRgb(p.key);
+  $("c64PalInfo").textContent = c64.pal === "auto" ? C64_PAL_LABELS[p.pal] : "";
+  for (const g of p.groups) {
+    const an = p.anims.find(a => a.key === g.key), row = el("div", "c64-row"), scaled = an && c64ScaleText(an, "×");
+    const on = el("input"); on.type = "checkbox"; on.checked = !g.off; on.title = "Export this animation"; on.dataset.key = g.key; on.dataset.k = "off";
+    const name = el("span", "nm", g.name); name.title = `JSON group: "${g.key}"\n` + g.items.map(o => o.path).join("\n");
+    name.append(el("span", "muted", ` ${g.sub ? "sub · " : ""}${plural(g.items.length, "frame")}`));
+    const set = (k, v) => c64Set(g.key, k, v === false ? undefined : v);
+    on.onchange = () => set("off", !on.checked);
+    const pick = k => {
+      const s = el("select"); s.dataset.key = g.key; s.dataset.k = k; s.title = (k === "h" ? "Hires" : "Multicolor") + " layers for this animation";
+      s.append(new Option(`${k === "h" ? "H" : "M"} ${c64[k]}`, "")); for (let i = 0; i <= 8; i++) s.append(new Option(`${k === "h" ? "H" : "M"} = ${i}`, i));
+      s.value = c64.groups[g.key]?.[k] ?? ""; s.onchange = () => set(k, s.value === "" ? undefined : +s.value); s.disabled = g.off;
+      return s;
+    };
+    const res = el("div", "res");
+    if (!an) res.append("not exported");
+    else if (an.error) { res.classList.add("bad"); res.append(an.error); }
+    else {
+      an.layers.forEach((l, i) => res.append(chip(l.color, `Layer ${i + 1}: ${l.multi ? "multicolor" : "hires"}, own colour ${C64_NAMES[l.color]}${l.fixed ? " (fixed)" : ""}`, l.fixed), el("span", "", l.multi ? "multi" : "hires")));
+      res.append(el("span", "", `· ${an.cols}×${an.rows} tile${an.cols * an.rows > 1 ? "s" : ""} · ${plural(an.sprites, "sprite")}${scaled && ` · ${an.W}×${an.H} ${scaled}`}`));
+      if (an.sprites > 8) { const w = el("span", "warn", "needs multiplexing"); w.title = "The VIC-II has 8 sprites; reuse them for each tile row with raster interrupts"; res.append(w); }
+      const e = el("span", an.changed ? "warn" : "ok", an.changed ? `${an.changed} of ${an.pixels} px changed` : "exact");
+      e.title = an.changed ? `The art uses ${plural(an.used.length, "colour")}. Add layers, or change the art, to get closer.` : "Every pixel shows its matched C64 colour"; res.append(e);
+    }
+    row.append(on, name, pick("h"), pick("m"), res); list.append(row);
+    if (an && an.size) { // too large or too small for one sprite: how to scale it
+      const k = an.size, other = C64_SCALING_KEYS.find(q => q !== k), q = c64.groups[g.key] || {}, s = el("select", "size"), txt = C64_SCALING_TEXT[k];
+      s.dataset.key = g.key; s.dataset.k = k; s.title = `${k === "scalingOversize" ? "Larger than one sprite" : "Not larger than one sprite"} (${k} in the JSON)`;
+      s.append(new Option(g.onFrame ? "as its frame" : `common: ${txt[c64[k]]}`, "")); C64_SCALING.forEach(v => s.append(new Option(txt[v], v)));
+      s.value = q[k] ?? (g.onFrame && g.ownScaling ? g[k] : "");
+      s.onchange = () => { if (!s.value && g.sub && q[other]) c64Set(g.key, other, undefined); c64Set(g.key, k, s.value || undefined); }; // a sub-picture follows its frame only without any scaling of its own
+      s.classList.toggle("set", s.value !== ""); res.classList.add("part"); row.append(s);
+    }
+  }
+  if ($("c64ColDet").open) c64RenderColors(p, el, chip);
+  if (fk) [...$("c64Det").querySelectorAll("[data-key]")].find(e => e.dataset.key === fk.key && e.dataset.k === fk.k)?.focus();
+}
+/* Change one setting of an animation, or a common one with key "". v undefined = back to the default. later = render after a pause. */
+function c64Set(key, k, v, later) {
+  if (!key) c64 = normC64({ ...c64, [k]: v });
+  else { const q = { ...c64.groups[key], [k]: v }; if (v === undefined) delete q[k]; if (Object.keys(q).length) c64.groups[key] = q; else delete c64.groups[key]; }
+  persist(); c64Dirty(); if (!later) { clearTimeout(c64Timer); c64Render(); }
+}
+
+/* ---------- C64: colour rules panel ---------- */
+let c64Scope = ""; // key of the animation whose rules are shown, "" = rules for all animations
+/* Sheet colour rgb becomes `to` in the shown scope. to = null: remove the rule. above() = what the colour is without a rule here.
+   tol = tolerance, undefined = as before. later = render after a pause, for typing. */
+function c64SetRule(rgb, to, above, tol, later) {
+  const hex = cssRgb(rgb), own = c64Scope ? c64.groups[c64Scope]?.colorRules || [] : c64.colorRules;
+  if (tol === undefined) tol = own.find(r => [].concat(r.from).includes(hex))?.tolerance || 0;
+  const rules = own.map(r => ({ ...r, from: [].concat(r.from).filter(c => c !== hex) })).filter(r => r.from.length);
+  if (to === null && c64FindRule(c64ParseRules(rules), rgb)) { to = above(); tol = 0; } // the tolerance of another rule still covers it: answer with a rule that names it
+  if (to !== null) { // where tolerances overlap the first rule wins, so keep the narrow ones first
+    const at = rules.findIndex(r => (r.tolerance || 0) >= tol);
+    rules.splice(at < 0 ? rules.length : at, 0, { from: hex, to: c64ColorName(to), tolerance: tol });
+  }
+  c64Set(c64Scope, "colorRules", rules.length ? normRules(rules) : undefined, later);
+}
+function c64SetPick(changes) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), base = c64Scope ? c64Pick("") : { hires: [], own: [], avoid: [], weight: {} };
+  const q = normPick({ ...(c64Scope ? c64.groups[c64Scope]?.colorPick : c64.colorPick), ...changes }, true);
+  for (const k in q) if (same(q[k], base[k])) delete q[k];
+  c64Set(c64Scope, "colorPick", Object.keys(q).length ? q : undefined);
+}
+function c64RenderColors(p, el, chip) {
+  const parts = [], own = key => key ? c64.groups[key] || {} : c64, has = key => !!(own(key).colorRules?.length || Object.keys(own(key).colorPick || {}).length);
+  const groups = p.groups.filter(g => !g.off); if (!groups.some(g => g.key === c64Scope)) c64Scope = "";
+  const g = groups.find(g => g.key === c64Scope), an = g && p.anims.find(a => a.key === g.key);
+  const pickList = (key, k, title, opts, value, fn) => { const s = el("select"); s.dataset.key = key; s.dataset.k = k; s.title = title; opts.forEach(([v, txt]) => s.append(new Option(txt, v))); s.value = value; s.onchange = () => fn(s.value); return s; };
+  const numbered = C64_NAMES.map((n, i) => [i, `${i} ${n}`]);
+  // which rules are shown
+  const clear = el("button", "mini", "Clear these rules"); clear.disabled = !has(c64Scope);
+  clear.onclick = () => { c64Set(c64Scope, "colorPick", undefined); c64Set(c64Scope, "colorRules", undefined); };
+  const head = el("div", "row"); head.append(el("span", "muted", "rules for"), pickList("scope", "scope", "Rules of one animation come before the common ones",
+    [["", `all animations${has("") ? " •" : ""}`], ...groups.map(q => [q.key, `${q.name}${q.sub ? " (sub)" : ""}${has(q.key) ? " •" : ""}`])], c64Scope, v => { c64Scope = v; c64Render(); }), clear);
+  parts.push(head);
+  // sheet colour -> C64 colour
+  const mine = c64ParseRules(own(c64Scope).colorRules), up = c64RulesAbove(c64Scope, g?.parents?.[0]), colors = [...(an ? an.colors : p.colors)].sort((a, b) => b[1] - a[1] || a[0] - b[0]), present = new Set();
+  const cells = el("div", "c64-cells rules"), MAX = 64;
+  colors.forEach(([rgb, n], i) => {
+    const near = p.near.get(rgb), above = () => c64FindRule(up, rgb)?.to ?? -1, inherited = above() < 0 ? near : above(), rule = c64FindRule(mine, rgb);
+    const now = !rule ? inherited : rule.to < 0 ? near : rule.to; if (now !== C64_T) present.add(now);
+    if (i >= MAX) return;
+    const hex = cssRgb(rgb), cell = el("div", "cell"), sw = el("span", "chip"); sw.style.background = hex; sw.title = `${hex}, ${plural(n, "pixel")}`;
+    const opts = [["", `${c64Scope ? "as common" : "auto"}: ${c64ColorName(inherited)}`], ...(c64Scope ? [["-1", `auto: ${C64_NAMES[near]}`]] : []), [C64_T, "transparent"], ...numbered];
+    const s = pickList(hex, "rule", rule ? `Rule: ${[].concat(...rule.from.map(cssRgb)).join(", ")}${rule.tol ? " ± " + rule.tol : ""} → ${c64ColorName(rule.to)}` : "No rule here: nearest colour, or the common rule", opts,
+      !rule || rule.to < 0 && !c64Scope ? "" : rule.to, v => c64SetRule(rgb, v === "" ? null : +v, above));
+    s.classList.toggle("set", s.value !== "");
+    cell.append(sw, el("span", "mono", hex), "→", chip(now, c64ColorName(now)), s); cells.append(cell);
+    if (rule && rule.from.includes(rgb)) { // its own rule: how similar other colours must be to get it too
+      const tol = el("input", "tol"), more = colors.filter(([c]) => c !== rgb && c64FindRule(mine, c) === rule).length; tol.type = "number"; tol.min = 0; tol.max = 255; tol.value = rule.tol;
+      const val = () => Math.min(255, Math.max(0, Math.round(+tol.value || 0)));
+      tol.dataset.key = hex; tol.dataset.k = "tol"; tol.title = `Tolerance: the rule also covers colours that differ by at most this much in red, green and blue (0-255). Now ${plural(more, "other colour")}.`;
+      tol.oninput = () => c64SetRule(rgb, rule.to, above, val(), true); tol.onchange = () => { tol.value = val(); };
+      cell.append("±", tol);
+    } else if (rule) { const by = el("span", "muted mono", "≈" + cssRgb(rule.from.find(c => c64FindRule([{ from: [c], tol: rule.tol }], rgb)))); by.title = `Covered by the tolerance of that rule (± ${rule.tol})`; cell.append(by); }
+  });
+  parts.push(el("div", "sub-h", "Sheet colour → C64 colour, ± tolerance"), cells);
+  if (colors.length > MAX) parts.push(el("div", "muted", `… and ${colors.length - MAX} less used colours. Give a rule a tolerance (±) to cover many similar colours at once.`));
+  // fixed colours of the layers
+  const pick = c64Pick(c64Scope), fix = el("div", "row");
+  for (const [k, label, max] of [["hires", "hires", g ? g.h : c64.h], ["own", "multicolor", g ? g.m : c64.m]]) {
+    fix.append(el("span", "muted", label)); const list = pick[k];
+    if (!max && !list.length) { fix.append(el("span", "muted", "no layers")); continue; }
+    for (let i = 0; i < Math.min(8, Math.max(list.length, Math.min(max, list.length + 1))); i++)
+      fix.append(pickList(i, k, `Own colour of ${label} layer ${i + 1}`, [["", "auto"], ...numbered], i < list.length ? c64ColorNo(list[i]) : "", v => { const q = [...list]; if (v === "") q.splice(i, 1); else q[i] = +v; c64SetPick({ [k]: q }); }));
+  }
+  parts.push(el("div", "sub-h", "Fixed layer colours, front to back"), fix);
+  // importance
+  const imp = el("div", "c64-cells"), listed = C64_NAMES.map((_, c) => c).filter(c => present.has(c) || pick.avoid.includes(C64_NAMES[c]) || pick.weight[C64_NAMES[c]]);
+  for (const c of listed) {
+    const name = C64_NAMES[c], w = pick.weight[name] ?? 1, cell = el("div", "cell"), value = pick.avoid.includes(name) ? "avoid" : w;
+    const s = pickList(name, "importance", "Used when there are more colours than the layers can show", [["avoid", "avoid"], [1, "normal"], ...[...new Set([2, 4, 8, 16, w])].filter(x => x !== 1).sort((a, b) => a - b).map(x => [x, `important ×${x}`])], value, v => {
+      const weight = { ...pick.weight }; delete weight[name]; if (v !== "avoid") weight[name] = +v;
+      c64SetPick({ avoid: [...pick.avoid.filter(n => n !== name), ...(v === "avoid" ? [name] : [])], weight });
+    });
+    s.classList.toggle("set", value !== 1); cell.append(chip(c, name), el("span", "", name), s); imp.append(cell);
+  }
+  parts.push(el("div", "sub-h", "Which C64 colours matter when there are too few layers"), imp);
+  // while a tolerance is being typed, leave its cell alone and replace everything around it
+  const box = $("c64Colors"), typing = box.querySelector(".tol:focus")?.closest(".cell"), old = [...box.children], oldCells = typing ? [...typing.parentNode.children] : [], newCells = [...cells.children];
+  if (!typing || old.length !== parts.length || oldCells.length !== newCells.length) { box.replaceChildren(...parts); return; }
+  parts.forEach((p, i) => { if (p !== cells) old[i].replaceWith(p); });
+  newCells.forEach((c, i) => { if (oldCells[i] !== typing) oldCells[i].replaceWith(c); });
+}
+
+const C64_PAL_LABELS = { pepto: "Pepto", colodore: "Colodore", vice: "VICE", rgb: "Pure RGB" };
+function c64SyncUI() {
+  $("c64H").value = c64.h; $("c64M").value = c64.m; $("c64C0").value = c64.mc[0]; $("c64C1").value = c64.mc[1];
+  $("c64Key").value = c64.key[0] === "#" ? "color" : c64.key; $("c64KeyCol").style.display = c64.key[0] === "#" ? "" : "none";
+  if (c64.key[0] === "#") $("c64KeyCol").value = c64.key;
+  $("c64Pal").value = c64.pal; $("c64Crop").checked = c64.crop; $("c64Over").value = c64.scalingOversize; $("c64Under").value = c64.scalingUndersize;
+}
+{
+  for (const id of ["c64H", "c64M"]) for (let i = 0; i <= 8; i++) $(id).append(new Option(i, i));
+  for (const id of ["c64C0", "c64C1"]) { $(id).append(new Option("auto", -1)); C64_NAMES.forEach((n, i) => $(id).append(new Option(`${i} ${n}`, i))); }
+  $("c64Pal").append(new Option("auto", "auto")); for (const k in C64_PALS) $("c64Pal").append(new Option(C64_PAL_LABELS[k], k));
+  for (const [id, k] of [["c64Over", "scalingOversize"], ["c64Under", "scalingUndersize"]]) C64_SCALING.forEach(v => $(id).append(new Option(C64_SCALING_TEXT[k][v], v)));
+  const bind = (id, fn) => $(id).addEventListener("input", e => { fn(e.target); c64SyncUI(); persist(); c64Dirty(); });
+  bind("c64H", e => { c64.h = +e.value; if (!c64.h && !c64.m) c64.m = 1; });
+  bind("c64M", e => { c64.m = +e.value; if (!c64.h && !c64.m) c64.h = 1; });
+  bind("c64C0", e => c64.mc[0] = +e.value); bind("c64C1", e => c64.mc[1] = +e.value);
+  bind("c64Key", e => c64.key = e.value === "color" ? cssRgb(img ? Math.max(0, c64KeyColor()) : 0) : e.value);
+  bind("c64KeyCol", e => c64.key = e.value); bind("c64Pal", e => c64.pal = e.value); bind("c64Crop", e => c64.crop = e.checked);
+  bind("c64Over", e => c64.scalingOversize = e.value); bind("c64Under", e => c64.scalingUndersize = e.value);
+  $("c64Det").addEventListener("toggle", () => { if ($("c64Det").open) c64Render(); });
+  $("c64ColDet").addEventListener("toggle", () => { if ($("c64Det").open) c64Render(); });
+}
+$("c64Save").onclick = async () => {
+  const v = validate();
+  if (!img || !v.outs.length || v.errors) { setMsg(v.errors ? "Fix empty or duplicate paths (red) first." : "Nothing to process.", "bad"); return; }
+  try {
+    const p = c64Build(), bad = p.anims.find(a => a.error);
+    if (!p.anims.length) { setMsg("All animations are unticked in “C64 hardware sprites”.", "bad"); return; }
+    if (bad) { $("c64Det").open = true; setMsg(`${bad.name}: ${bad.error}. ${bad.hint} or untick it.`, "bad"); return; }
+    const base = $("zipName").value.trim().replace(/\.zip$/i, "").split("/").pop() || imgName, h = c64Header(p, base);
+    const r = await saveFile(base + ".h", new Blob([h.text], { type: "text/x-c" }));
+    if (r === "declined") { setMsg("Download was declined.", "warn"); return; }
+    if (r !== "saved") { setMsg("Another download prompt is open — try again in a moment.", "warn"); return; }
+    const changed = p.anims.reduce((s, a) => s + a.changed, 0), many = p.anims.filter(a => a.sprites > 8).length;
+    const notes = [changed && `${changed} px changed colour`, many && `${plural(many, "animation")} with more than 8 sprites`].filter(Boolean);
+    setMsg(`✓ ${base}.h — ${plural(p.anims.length, "animation")}, ${plural(p.anims.reduce((s, a) => s + a.items.length, 0), "frame")}, ${h.bytes} bytes of sprites` + (notes.length ? ` (${notes.join(", ")})` : ""), notes.length ? "warn" : "ok");
+  } catch (e) { setMsg("Failed: " + e.message, "bad"); }
+};
+
 /* ---------- import / export ---------- */
+function c64JSON() { // each colour rule and animation on its own line
+  const { colorRules, groups, ...rest } = c64, block = (a, lines, b) => lines.length ? `${a}\n${lines.map(l => "  " + l).join(",\n")}\n${b}` : a + b;
+  return `${JSON.stringify(rest).slice(0, -1)},"colorRules":${block("[", colorRules.map(r => JSON.stringify(r)), "]")},"groups":${block("{", Object.entries(groups).map(([k, g]) => JSON.stringify(k) + ":" + JSON.stringify(g)), "}")}}`;
+}
 function toJSON() {
   const lines = clips.map(c => {
     const base = JSON.stringify({ x: c.x, y: c.y, w: c.w, h: c.h, path: c.path, out: c.out });
     if (!c.subs.length) return "  " + base;
     return "  " + base.slice(0, -1) + ", \"subs\": [\n" + c.subs.map(u => "    " + JSON.stringify(u)).join(",\n") + "\n  ]}";
   });
-  return `{"zip": ${JSON.stringify($("zipName").value)}, "clips": [\n${lines.join(",\n")}\n]}`;
+  return `{"zip": ${JSON.stringify($("zipName").value)}, "c64": ${c64JSON()}, "clips": [\n${lines.join(",\n")}\n]}`;
 }
 $("ioBtn").onclick = () => { $("ioText").value = toJSON(); $("ioErr").textContent = ""; $("ioModal").classList.add("open"); };
 $("ioClose").onclick = () => $("ioModal").classList.remove("open");
@@ -752,7 +1521,8 @@ function parseIO(txt) {
   if (txt.startsWith("{") || txt.startsWith("[")) {
     const j = JSON.parse(txt); const arr = Array.isArray(j) ? j : j.clips;
     if (!Array.isArray(arr)) throw new Error("JSON needs a \"clips\" array");
-    return { clips: arr.map(normClip), zip: j.zip };
+    c64Check(j.c64);
+    return { clips: arr.map(normClip), zip: j.zip, c64: j.c64 };
   }
   const out = [];
   for (const line of txt.split(/\r?\n/)) {
@@ -773,13 +1543,14 @@ $("ioApply").onclick = () => {
   try {
     const r = parseIO($("ioText").value);
     clips = r.clips; if (r.zip) { $("zipName").value = r.zip; $("zipName").dataset.touched = 1; }
+    if (r.c64) { c64 = normC64(r.c64); c64SyncUI(); }
     sel = { f: -1, s: -1 }; renderTable(); persist(); draw(); $("ioModal").classList.remove("open");
     setMsg(`Loaded ${clips.length} frames, ${clips.reduce((a, c) => a + c.subs.length, 0)} sub-pictures.`, "ok");
   } catch (e) { $("ioErr").textContent = "Could not parse: " + e.message; }
 };
 
 /* ---------- large preview ---------- */
-const pv = { seq: [], idx: 0, scale: 0, fit: true, timer: null };
+const pv = { seq: [], idx: 0, scale: 0, fit: true, timer: null, view: "orig" }; // view: "orig", "c64" or a C64 layer number
 const pvCv = $("pvCv"), pvG = pvCv.getContext("2d");
 function pvSequence(f, s) {
   if (s < 0) return clips.map((_, j) => ({ f: j, s: -1 }));
@@ -799,7 +1570,14 @@ function pvDraw() {
   pvCv.width = Math.max(1, Math.round(r.w * k)); pvCv.height = Math.max(1, Math.round(r.h * k));
   pvG.imageSmoothingEnabled = k < 1;
   pvG.clearRect(0, 0, pvCv.width, pvCv.height);
-  pvG.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, pvCv.width, pvCv.height);
+  const c6 = pvC64(it);
+  const cx = c6.pic && c6.at.x * k, cy = c6.pic && c6.at.y * k, cz = c6.pic && k / c6.at.k; // sprite block on the canvas
+  if (c6.pic) { pvG.imageSmoothingEnabled = false; pvG.drawImage(c6.pic, cx, cy, c6.pic.width * cz, c6.pic.height * cz); }
+  else pvG.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, pvCv.width, pvCv.height);
+  if (c6.pic && !pv.timer) { // outline the hardware sprites
+    pvG.strokeStyle = "rgba(79,179,255,.6)"; pvG.lineWidth = 1;
+    for (let y = 0; y < c6.an.rows; y++) for (let x = 0; x < c6.an.cols; x++) pvG.strokeRect(cx + x * 24 * cz + .5, cy + y * 21 * cz + .5, 24 * cz - 1, 21 * cz - 1);
+  }
   if (it.s < 0 && clips[it.f].subs.length && !pv.timer) { // outline sub-pictures on a still frame
     pvG.setLineDash([4, 3]); pvG.strokeStyle = "#ffcc33"; pvG.lineWidth = 1;
     clips[it.f].subs.forEach(u => pvG.strokeRect(u.x * k + .5, u.y * k + .5, u.w * k - 1, u.h * k - 1));
@@ -807,9 +1585,31 @@ function pvDraw() {
   }
   const path = it.s < 0 ? cleanPath(clips[it.f].path) : subPath(it.f, it.s);
   $("pvTitle").textContent = (it.s < 0 ? `#${it.f + 1}` : `#${it.f + 1}.${it.s + 1}`) + "  " + (path || "(no path)");
-  $("pvInfo").textContent = `${r.w}×${r.h} @ ${r.x},${r.y}`;
+  $("pvInfo").textContent = `${r.w}×${r.h} @ ${r.x},${r.y}` + c6.info;
   $("pvSeq").textContent = `${pv.idx + 1} / ${pv.seq.length}`;
   $("pvZ").textContent = (k >= 1 ? k : k.toFixed(1)) + "×" + (pv.fit ? " fit" : "");
+}
+/* C64 picture of a preview item, drawn from the encoded sprite bytes. Also keeps the view buttons up to date. */
+function pvC64(it) {
+  const p = pv.view === "orig" ? null : c64Build(), w = p && p.where.get(it.f + ":" + it.s), an = w && w.an.data ? w.an : null;
+  const n = an && an.layers.length > 1 ? an.layers.length : 0;
+  if (typeof pv.view === "number" && pv.view >= n) pv.view = "c64";
+  const seg = $("pvView"), sig = `${n} ${pv.view} ${an ? an.layers.map(l => +l.multi) : ""}`;
+  if (seg.dataset.sig !== sig) {
+    seg.dataset.sig = sig; seg.innerHTML = "";
+    const add = (view, txt, title) => { const b = document.createElement("button"); b.textContent = txt; b.title = title; b.classList.toggle("on", pv.view === view); b.onclick = () => { pv.view = view; pvDraw(); }; seg.append(b); };
+    add("orig", "Original", "Sheet pixels"); add("c64", "C64", "Converted to C64 hardware sprites");
+    for (let i = 0; i < n; i++) add(i, String(i + 1), `Only layer ${i + 1} (${an.layers[i].multi ? "multicolor" : "hires"})`);
+  }
+  if (!p) return { info: "" };
+  if (!an) return { info: ` · ${w ? w.an.error : "not exported to C64"}, showing original` };
+  const bw = an.cols * 24, bh = an.rows * 21, t = document.createElement("canvas"); t.width = bw; t.height = bh;
+  const g = t.getContext("2d"), d = g.createImageData(bw, bh), scaled = c64ScaleText(an, "×");
+  c64Decode(an, w.i, p.mc || [0, 0], typeof pv.view === "number" ? pv.view : -1).forEach((c, i) => {
+    if (c !== C64_T) { const v = C64_PALS[p.pal][c]; d.data.set([v >> 16, v >> 8 & 255, v & 255, 255], i * 4); }
+  });
+  g.putImageData(d, 0, 0);
+  return { pic: t, an, at: an.view[w.i], info: ` · ${plural(an.sprites, "sprite")}${scaled && " · " + scaled}${an.error ? " · " + an.error : ""}` };
 }
 function openPreview(f, s) {
   if (!img) { setMsg("Open a sprite sheet first.", "warn"); return; }
@@ -857,6 +1657,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "+" || e.key === "=") pvZoom(1);
   else if (e.key === "-") pvZoom(-1);
   else if (e.key === "0") $("pvFit").onclick();
+  else if (e.key === "c" && !e.ctrlKey && !e.metaKey) { pv.view = pv.view === "orig" ? "c64" : "orig"; pvDraw(); }
 });
 window.addEventListener("resize", () => { if ($("pvModal").classList.contains("open") && pv.fit) pvDraw(); });
 
